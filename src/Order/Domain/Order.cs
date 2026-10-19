@@ -1,0 +1,70 @@
+using System.Runtime.CompilerServices;
+
+namespace ShoppingWeb.Ordering.Domain;
+
+public enum OrderStatus
+{
+    Pending = 0,
+    Paid = 1,
+    OnDelivery = 2,
+    Shipped = 3,
+    Processing = 4,
+    Cancelled = 5,
+    Deleted = 6
+}
+
+public class Order
+{
+    public Guid Id { get; private set; }
+    public DateTime CreatedAt { get; private set; }
+    public decimal Total { get; private set; }
+    public OrderStatus Status { get; private set; }
+    public List<OrderDetail> OrderDetails { get; private set; } = new();
+    private Order() { }
+
+    
+
+    public static Order Create(decimal total = 0)
+    {
+        return new Order
+        {
+            Id = Guid.NewGuid(),
+            CreatedAt = DateTime.UtcNow,
+            Total = total < 0 ? 0 : total,
+            Status = OrderStatus.Pending
+        };
+    }
+
+    public void ChangeStatus(OrderStatus ods)
+    {
+        Status = ods;
+    }
+
+    public void Update(DateTime? createdAt, decimal? total, OrderStatus? status)
+    {
+        if (Status == OrderStatus.Cancelled || Status == OrderStatus.Deleted)
+        {
+            throw new InvalidOperationException($"Cannot modify an order that has already been {Status}.");
+        }
+
+        if (total.HasValue)
+        {
+            if (total.Value < 0)
+            {
+                throw new ArgumentException("Order total cannot be negative.", nameof(total));
+            }
+
+            Total = total.Value;
+        }
+
+        if (status.HasValue)
+        {
+            ChangeStatus(status.Value);
+        }
+
+        if (createdAt.HasValue && createdAt.Value != default)
+        {
+            CreatedAt = createdAt.Value;
+        }
+    }
+}
