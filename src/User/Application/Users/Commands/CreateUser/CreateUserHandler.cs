@@ -40,7 +40,8 @@ public class CreateUserHandler(
                 email: request.Email,
                 nickname: request.Nickname,
                 phoneNumber: request.PhoneNumber,
-                avatarUrl: request.AvatarUrl
+                avatarUrl: request.AvatarUrl,
+                addresses: request.Addresses
             );
 
             dbContext.Users.Add(user);
@@ -63,7 +64,8 @@ public class CreateUserHandler(
                 user.PhoneNumber,
                 user.AvatarUrl,
                 user.CreatedAt,
-                user.UpdatedAt
+                user.UpdatedAt,
+                user.Addresses
             );
         }
         catch (Exception ex)

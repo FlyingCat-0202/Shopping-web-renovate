@@ -41,5 +41,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(u => u.CreatedAt)
                .IsRequired();
+
+        builder.OwnsMany(u => u.Addresses, a =>
+        {
+            a.ToJson();
+        });
     }
 }

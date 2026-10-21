@@ -1,5 +1,14 @@
 namespace ShoppingWeb.Users.Domain;
 
+public record Address(
+    string Street,
+    string City,
+    string? State = null,
+    string? Country = null,
+    string? ZipCode = null,
+    bool IsDefault = false
+);
+
 public class User
 {
     public Guid Id { get; private set; }
@@ -11,6 +20,7 @@ public class User
     public string Email { get; private set; } = string.Empty;
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
+    public List<Address> Addresses { get; private set; } = new();
 
     private User() { }
 
@@ -20,13 +30,14 @@ public class User
         string email,
         string? nickname = null,
         string? phoneNumber = null,
-        string? avatarUrl = null)
+        string? avatarUrl = null,
+        List<Address>? addresses = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(username);
         ArgumentException.ThrowIfNullOrWhiteSpace(passwordHash);
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
 
-        return new User
+        var user = new User
         {
             Id = Guid.NewGuid(),
             Username = username.Trim().ToLowerInvariant(),
@@ -35,11 +46,14 @@ public class User
             Nickname = nickname?.Trim() ?? username.Trim(),
             PhoneNumber = phoneNumber?.Trim() ?? string.Empty,
             AvatarUrl = avatarUrl?.Trim() ?? string.Empty,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            Addresses = addresses ?? new()
         };
+
+        return user;
     }
 
-    public void UpdateProfile(string? nickname, string? phoneNumber, string? avatarUrl)
+    public void UpdateProfile(string? nickname, string? phoneNumber, string? avatarUrl, List<Address>? addresses = null)
     {
         if (!string.IsNullOrWhiteSpace(nickname))
         {
@@ -56,6 +70,11 @@ public class User
             AvatarUrl = avatarUrl.Trim();
         }
 
+        if (addresses is not null)
+        {
+            Addresses = addresses;
+        }
+
         UpdatedAt = DateTime.UtcNow;
     }
 
@@ -70,6 +89,12 @@ public class User
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(newPasswordHash);
         PasswordHash = newPasswordHash;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void SetAddresses(List<Address> addresses)
+    {
+        Addresses = addresses ?? new();
         UpdatedAt = DateTime.UtcNow;
     }
 }

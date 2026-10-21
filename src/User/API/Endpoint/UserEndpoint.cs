@@ -7,13 +7,15 @@ using ShoppingWeb.Users.Application.Users.Commands.DeleteUser;
 using ShoppingWeb.Users.Application.Users.Commands.UpdateUser;
 using ShoppingWeb.Users.Application.Users.Queries.GetUserById;
 using ShoppingWeb.Users.Application.Users.Queries.GetUsers;
+using ShoppingWeb.Users.Domain;
 
 namespace ShoppingWeb.Users.API.Endpoint;
 
 public record UpdateUserProfileRequest(
     string? Nickname,
     string? PhoneNumber,
-    string? AvatarUrl
+    string? AvatarUrl,
+    List<Address>? Addresses = null
 );
 
 public record ChangePasswordRequest(
@@ -43,7 +45,7 @@ public static class UserEndpoint
         .WithName("GetUsers")
         .Produces<PageResult<UserDto>>(StatusCodes.Status200OK);
 
-        // GET /api/user/{id}
+        // GET /api/user/{id} (Returns user including their structured addresses)
         group.MapGet("/{id:guid}", async (Guid id, ISender sender) =>
         {
             var query = new GetUserByIdQuery(id);
@@ -70,10 +72,10 @@ public static class UserEndpoint
         .Produces<UserDto>(StatusCodes.Status201Created)
         .Produces(StatusCodes.Status400BadRequest);
 
-        // PUT /api/user/{id}
+        // PUT /api/user/{id} (Update profile and/or addresses)
         group.MapPut("/{id:guid}", async (Guid id, UpdateUserProfileRequest request, ISender sender) =>
         {
-            var command = new UpdateUserCommand(id, request.Nickname, request.PhoneNumber, request.AvatarUrl);
+            var command = new UpdateUserCommand(id, request.Nickname, request.PhoneNumber, request.AvatarUrl, request.Addresses);
             var result = await sender.Send(command);
 
             return result is not null
@@ -81,6 +83,22 @@ public static class UserEndpoint
                 : Results.NotFound(new { Message = $"User with ID {id} was not found." });
         })
         .WithName("UpdateUser")
+        .WithDescription("Update user profile and structured addresses (stored in JSON column).")
+        .Produces<UserDto>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status404NotFound);
+
+        // PUT /api/user/{id}/addresses (Directly set user addresses)
+        group.MapPut("/{id:guid}/addresses", async (Guid id, List<Address> addresses, ISender sender) =>
+        {
+            var command = new UpdateUserCommand(id, null, null, null, addresses);
+            var result = await sender.Send(command);
+
+            return result is not null
+                ? Results.Ok(result)
+                : Results.NotFound(new { Message = $"User with ID {id} was not found." });
+        })
+        .WithName("UpdateUserAddresses")
+        .WithDescription("Update user structured addresses directly stored in the Users table JSON column.")
         .Produces<UserDto>(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status404NotFound);
 

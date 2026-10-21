@@ -48,7 +48,8 @@ public class GetUserByIdHandler(
                     u.PhoneNumber,
                     u.AvatarUrl,
                     u.CreatedAt,
-                    u.UpdatedAt
+                    u.UpdatedAt,
+                    u.Addresses
                 ))
                 .FirstOrDefaultAsync(cancellationToken);
 

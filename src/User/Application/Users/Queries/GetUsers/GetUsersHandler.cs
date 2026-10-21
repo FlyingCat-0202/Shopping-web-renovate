@@ -34,7 +34,8 @@ public class GetUsersHandler(
                     u.PhoneNumber,
                     u.AvatarUrl,
                     u.CreatedAt,
-                    u.UpdatedAt
+                    u.UpdatedAt,
+                    u.Addresses
                 ))
                 .ToListAsync(cancellationToken);
 

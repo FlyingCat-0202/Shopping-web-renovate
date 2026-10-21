@@ -24,7 +24,7 @@ public class UpdateUserHandler(
                 return null;
             }
 
-            user.UpdateProfile(request.Nickname, request.PhoneNumber, request.AvatarUrl);
+            user.UpdateProfile(request.Nickname, request.PhoneNumber, request.AvatarUrl, request.Addresses);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             try
@@ -45,7 +45,8 @@ public class UpdateUserHandler(
                 user.PhoneNumber,
                 user.AvatarUrl,
                 user.CreatedAt,
-                user.UpdatedAt
+                user.UpdatedAt,
+                user.Addresses
             );
         }
         catch (Exception ex)

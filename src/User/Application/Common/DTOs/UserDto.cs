@@ -1,3 +1,5 @@
+using ShoppingWeb.Users.Domain;
+
 namespace ShoppingWeb.Users.Application.Common.DTOs;
 
 public record UserDto(
@@ -8,5 +10,6 @@ public record UserDto(
     string PhoneNumber,
     string AvatarUrl,
     DateTime CreatedAt,
-    DateTime? UpdatedAt
+    DateTime? UpdatedAt,
+    List<Address>? Addresses = null
 );
