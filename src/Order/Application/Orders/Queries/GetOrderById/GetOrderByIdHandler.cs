@@ -49,6 +49,7 @@ public class GetOrderByIdHandler(
                                        p.Total,
                                        p.Status,
                                        p.OrderDetails.Select(od => new ProductInOrderDTO(
+                                           od.Id,
                                            od.ProductId,
                                            od.ProductName,
                                            od.UnitPrice,

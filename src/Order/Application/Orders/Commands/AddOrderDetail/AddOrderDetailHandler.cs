@@ -3,7 +3,6 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using ShoppingWeb.Ordering.Domain;
 using ShoppingWeb.Ordering.Infrastructure;
-using System.Net.Http.Headers;
 
 namespace ShoppingWeb.Ordering.Application.Orders.Commands.AddOrderDetail;
 
@@ -19,7 +18,17 @@ public class AddOrderDetailHandler(
         {
             foreach (var product in request.Products)
             {
-                OrderDetail od = OrderDetail.CreateOrderDetail(request.Id, product.Id, product.Name, product.Quantity, product.UnitPrice);
+                var productId = product.ProductId != Guid.Empty ? product.ProductId : product.Id;
+                var productName = !string.IsNullOrWhiteSpace(product.ProductName) ? product.ProductName : product.Name;
+
+                OrderDetail od = OrderDetail.CreateOrderDetail(
+                    request.Id,
+                    productId,
+                    productName,
+                    product.Quantity,
+                    product.UnitPrice
+                );
+
                 dbContext.OrderDetails.Add(od);
             }
 
@@ -27,17 +36,18 @@ public class AddOrderDetailHandler(
         }
         catch (Exception e)
         {
-            logger.LogError(e, $"An error occured while adding order detail, order id: {request.Id}");
+            logger.LogError(e, "An error occurred while adding order details to order ID: {OrderId}", request.Id);
             return false;
         }
 
         try
         {
-            await cache.RemoveAsync($"orders:order:{request.Id}");
+            await cache.RemoveAsync($"orders:order:{request.Id}", cancellationToken);
+            await cache.RemoveAsync($"orders:{request.Id}", cancellationToken);
         }
         catch (Exception e)
         {
-            logger.LogWarning(e, $"Failed to cache order detail to redis with order id {request.Id}");
+            logger.LogWarning(e, "Failed to invalidate cache for order ID: {OrderId}", request.Id);
         }
 
         return true;

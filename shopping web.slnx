@@ -1,5 +1,11 @@
 <Solution>
   <Folder Name="/src/" />
+  <Folder Name="/src/Cart/">
+    <Project Path="src/Cart/API/ShoppingWeb.Cart.API.csproj" />
+    <Project Path="src/Cart/Application/ShoppingWeb.Cart.Application.csproj" />
+    <Project Path="src/Cart/Domain/ShoppingWeb.Cart.Domain.csproj" />
+    <Project Path="src/Cart/Infrastructure/ShoppingWeb.Cart.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Order/">
     <Project Path="src/Order/API/ShoppingWeb.Ordering.API.csproj" />
     <Project Path="src/Order/Application/ShoppingWeb.Ordering.Application.csproj" />

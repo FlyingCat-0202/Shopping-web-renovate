@@ -1,29 +1,47 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ShoppingWeb.Ordering.Domain;
+
 namespace ShoppingWeb.Ordering.Infrastructure;
 
 public class OrderDetailConfiguration : IEntityTypeConfiguration<OrderDetail>
 {
     public void Configure(EntityTypeBuilder<OrderDetail> builder)
     {
-        builder.HasKey(od => new { od.OrderId, od.ProductId });
+        builder.ToTable("OrderDetails");
 
-        builder.Property(p => p.Quantity)
-               .HasDefaultValue(0)
+        builder.HasKey(od => od.Id);
+
+        builder.Property(od => od.Id)
                .IsRequired();
 
-        builder.Property(p => p.UnitPrice)
+        builder.Property(od => od.OrderId)
+               .IsRequired();
+
+        builder.Property(od => od.ProductId)
+               .IsRequired();
+
+        builder.Property(od => od.ProductName)
+               .IsRequired()
+               .HasMaxLength(200);
+
+        builder.Property(od => od.Quantity)
+               .HasDefaultValue(1)
+               .IsRequired();
+
+        builder.Property(od => od.UnitPrice)
                .IsRequired()
                .HasPrecision(18, 2);
 
-        builder.Property(p => p.ProductName)
+        builder.Property(od => od.IsActive)
                .IsRequired();
 
-        builder.HasOne(p => p.Order)
-               .WithMany(p => p.OrderDetails)
-               .HasForeignKey(p => p.OrderId)
+        builder.HasOne(od => od.Order)
+               .WithMany(o => o.OrderDetails)
+               .HasForeignKey(od => od.OrderId)
                .OnDelete(DeleteBehavior.Cascade);
-               
+
+        builder.HasIndex(od => od.OrderId);
+        builder.HasIndex(od => new { od.OrderId, od.ProductId });
     }
 }
