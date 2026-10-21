@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace ShoppingWeb.Ordering.Domain;
 
 public enum OrderStatus
@@ -16,19 +14,25 @@ public enum OrderStatus
 public class Order
 {
     public Guid Id { get; private set; }
+    public Guid UserId { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public decimal Total { get; private set; }
     public OrderStatus Status { get; private set; }
     public List<OrderDetail> OrderDetails { get; private set; } = new();
+
     private Order() { }
 
-    
-
-    public static Order Create(decimal total = 0)
+    public static Order Create(Guid userId, decimal total = 0)
     {
+        if (userId == Guid.Empty)
+        {
+            throw new ArgumentException("UserId cannot be empty.", nameof(userId));
+        }
+
         return new Order
         {
             Id = Guid.NewGuid(),
+            UserId = userId,
             CreatedAt = DateTime.UtcNow,
             Total = total < 0 ? 0 : total,
             Status = OrderStatus.Pending

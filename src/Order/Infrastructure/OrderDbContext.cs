@@ -6,7 +6,7 @@ namespace ShoppingWeb.Ordering.Infrastructure;
 public class OrderDbContext(DbContextOptions<OrderDbContext> options) : DbContext(options)
 {
     public DbSet<Order> Orders => Set<Order>();
-    public DbSet<OrderDetail> OrderDEtails => Set<OrderDetail>();
+    public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

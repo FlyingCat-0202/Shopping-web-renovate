@@ -1,0 +1,10 @@
+<Project>
+  <!-- 
+    Automatically injects the safe, patched Microsoft.OpenApi into every Web/API project
+    (any project using Microsoft.NET.Sdk.Web), resolving vulnerability advisory GHSA-v5pm-xwqc-g5wc
+    for all existing and future API projects in this solution.
+  -->
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <PackageReference Include="Microsoft.OpenApi" Version="2.7.6" />
+  </ItemGroup>
+</Project>

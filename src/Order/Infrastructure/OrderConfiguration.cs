@@ -10,6 +10,11 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
     {
         builder.HasKey(o => o.Id);
 
+        builder.Property(o => o.UserId)
+               .IsRequired();
+
+        builder.HasIndex(o => o.UserId);
+
         builder.Property(p => p.CreatedAt)
                .IsRequired();
 
