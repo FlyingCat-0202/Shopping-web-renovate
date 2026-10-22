@@ -15,6 +15,8 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+app.UseDefaultCors();
+
 app.MapOrderEndpoint();
 app.MapDefaultHealthCheckEndpoints();
 

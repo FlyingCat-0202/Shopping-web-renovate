@@ -26,8 +26,40 @@ public static class Extensions
             http.AddServiceDiscovery();
         });
 
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("AllowAll", policy =>
+            {
+                policy.AllowAnyOrigin()
+                      .AllowAnyMethod()
+                      .AllowAnyHeader();
+            });
+
+            options.AddPolicy("FrontendApp", policy =>
+            {
+                policy.WithOrigins("https://localhost:3000")
+                      .AllowAnyMethod()
+                      .AllowAnyHeader();
+            });
+        });
+
         return builder;
     }
+
+    public static WebApplication UseDefaultCors(this WebApplication app)
+    {
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseCors("AllowAll");
+        }
+        else
+        {
+            app.UseCors("FrontendApp");
+        }
+
+        return app;
+    }
+
     public static IHostApplicationBuilder ConfigureOpenTelemetry(this IHostApplicationBuilder builder)
     {
         builder.Logging.AddOpenTelemetry(logging =>
