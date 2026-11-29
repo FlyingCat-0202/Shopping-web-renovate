@@ -8,7 +8,11 @@ public enum OrderStatus
     Shipped = 3,
     Processing = 4,
     Cancelled = 5,
-    Deleted = 6
+    Deleted = 6,
+    RefundRequest = 7,
+    Refunded = 8,
+    Received = 9,
+    AwaitingPickup = 10
 }
 
 public class Order
@@ -19,6 +23,7 @@ public class Order
     public decimal Total { get; private set; }
     public OrderStatus Status { get; private set; }
     public List<OrderDetail> OrderDetails { get; private set; } = new();
+    public bool IsPaid { get; private set; } = false;
 
     private Order() { }
 
@@ -70,5 +75,10 @@ public class Order
         {
             CreatedAt = createdAt.Value;
         }
+    }
+
+    public void Paid()
+    {
+        IsPaid = true;
     }
 }

@@ -5,6 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsAspireHost>true</IsAspireHost>
+    <AspireHostingSDKVersion>13.4.6</AspireHostingSDKVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,6 +15,13 @@
     <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="13.4.6" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="13.4.6" />
     <PackageReference Include="MessagePack" Version="3.1.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\Cart\API\ShoppingWeb.Cart.API.csproj" IsAspireProjectResource="true" />
+    <ProjectReference Include="..\src\Order\API\ShoppingWeb.Ordering.API.csproj" IsAspireProjectResource="true" />
+    <ProjectReference Include="..\src\Product\API\ShoppingWeb.Product.API.csproj" IsAspireProjectResource="true" />
+    <ProjectReference Include="..\src\User\API\ShoppingWeb.Users.API.csproj" IsAspireProjectResource="true" />
   </ItemGroup>
 
 </Project>

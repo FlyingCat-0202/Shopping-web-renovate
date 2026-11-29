@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using ShoppingWeb.Ordering.Infrastructure;
-using System.Numerics;
 
 namespace ShoppingWeb.Ordering.Application.Orders.Commands.UpdateOrder;
 
@@ -13,7 +12,7 @@ public class UpdateOrderHandler(
     IDistributedCache cache
 ) : IRequestHandler<UpdateOrderCommand, bool>
 {
-	public async Task<bool> Handle(UpdateOrderCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(UpdateOrderCommand request, CancellationToken cancellationToken)
     {
         try
         {
@@ -25,7 +24,12 @@ public class UpdateOrderHandler(
             }
 
             order.Update(request.CreatedAt, request.Total, request.Status);
-            await dbContext.SaveChangesAsync();
+            if (request.IsPaid)
+            {
+                order.Paid();
+            }
+
+            await dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (Exception e)
         {

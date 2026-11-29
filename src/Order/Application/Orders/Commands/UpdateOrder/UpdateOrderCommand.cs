@@ -8,5 +8,6 @@ public record UpdateOrderCommand(
     Guid Id,
     DateTime CreatedAt,
     decimal Total,
-    OrderStatus Status
+    OrderStatus Status,
+    bool IsPaid
 ) : IRequest<bool>;

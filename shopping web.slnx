@@ -1,29 +1,30 @@
 <Solution>
   <Folder Name="/src/" />
   <Folder Name="/src/Cart/">
-    <Project Path="src/Cart/API/ShoppingWeb.Cart.API.csproj" />
-    <Project Path="src/Cart/Application/ShoppingWeb.Cart.Application.csproj" />
-    <Project Path="src/Cart/Domain/ShoppingWeb.Cart.Domain.csproj" />
-    <Project Path="src/Cart/Infrastructure/ShoppingWeb.Cart.Infrastructure.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Cart/API/ShoppingWeb.Cart.API.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Cart/Application/ShoppingWeb.Cart.Application.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Cart/Domain/ShoppingWeb.Cart.Domain.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Cart/Infrastructure/ShoppingWeb.Cart.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Order/">
-    <Project Path="src/Order/API/ShoppingWeb.Ordering.API.csproj" />
-    <Project Path="src/Order/Application/ShoppingWeb.Ordering.Application.csproj" />
-    <Project Path="src/Order/Domain/ShoppingWeb.Ordering.Domain.csproj" />
-    <Project Path="src/Order/Infrastructure/ShoppingWeb.Ordering.Infrastructure.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Order/API/ShoppingWeb.Ordering.API.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Order/Application/ShoppingWeb.Ordering.Application.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Order/Domain/ShoppingWeb.Ordering.Domain.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Order/Infrastructure/ShoppingWeb.Ordering.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Product/">
-    <Project Path="src/Product/API/ShoppingWeb.Product.API.csproj" />
-    <Project Path="src/Product/Application/ShoppingWeb.Product.Application.csproj" />
-    <Project Path="src/Product/Domain/ShoppingWeb.Product.Domain.csproj" />
-    <Project Path="src/Product/Infrastructure/ShoppingWeb.Product.Infrastructure.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Product/API/ShoppingWeb.Product.API.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Product/Application/ShoppingWeb.Product.Application.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Product/Domain/ShoppingWeb.Product.Domain.csproj" />
+    <Project Path="D:/Project/Shopping web/src/Product/Infrastructure/ShoppingWeb.Product.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/User/">
-    <Project Path="src/User/API/ShoppingWeb.Users.API.csproj" />
-    <Project Path="src/User/Application/ShoppingWeb.Users.Application.csproj" />
-    <Project Path="src/User/Domain/ShoppingWeb.Users.Domain.csproj" />
-    <Project Path="src/User/Infrastructure/ShoppingWeb.Users.Infrastructure.csproj" />
+    <Project Path="D:/Project/Shopping web/src/User/API/ShoppingWeb.Users.API.csproj" />
+    <Project Path="D:/Project/Shopping web/src/User/Application/ShoppingWeb.Users.Application.csproj" />
+    <Project Path="D:/Project/Shopping web/src/User/Domain/ShoppingWeb.Users.Domain.csproj" />
+    <Project Path="D:/Project/Shopping web/src/User/Infrastructure/ShoppingWeb.Users.Infrastructure.csproj" />
   </Folder>
-  <Project Path="AppHost/AppHost.csproj" />
-  <Project Path="ServiceDefaults/ServiceDefaults.csproj" />
+  <Project Path="D:/Project/Shopping web/AppHost/AppHost.csproj" />
+  <Project Path="D:/Project/Shopping web/ServiceDefaults/ServiceDefaults.csproj" />
+  <Project Path="D:/Project/Shopping web/SharedContracts/SharedContracts.csproj" Id="9f690936-d4db-48ee-aec6-386f4b08ab6a" />
 </Solution>

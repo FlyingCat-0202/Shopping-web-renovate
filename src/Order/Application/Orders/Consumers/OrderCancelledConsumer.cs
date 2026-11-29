@@ -1,0 +1,42 @@
+using MassTransit;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
+using SharedContracts;
+using ShoppingWeb.Ordering.Domain;
+using ShoppingWeb.Ordering.Infrastructure;
+
+namespace ShoppingWeb.Ordering.Application.Orders.Consumers;
+
+public class OrderCancelledConsumer(
+    OrderDbContext dbContext,
+    IDistributedCache cache,
+    ILogger<OrderCancelledConsumer> logger
+) : IConsumer<OrderCancelledEvent>
+{
+    public async Task Consume(ConsumeContext<OrderCancelledEvent> context)
+    {
+        var order = await dbContext.Orders
+            .FirstOrDefaultAsync(o => o.Id == context.Message.OrderId, context.CancellationToken);
+
+        if (order is null)
+        {
+            logger.LogWarning("Order {OrderId} not found when handling OrderCancelledEvent.", context.Message.OrderId);
+            return;
+        }
+
+        order.ChangeStatus(OrderStatus.Cancelled);
+        await dbContext.SaveChangesAsync(context.CancellationToken);
+
+        try
+        {
+            await cache.RemoveAsync($"orders:{order.Id}", context.CancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to invalidate cache for cancelled order {OrderId}", order.Id);
+        }
+
+        logger.LogInformation("Order {OrderId} marked as Cancelled. Reason: {Reason}", order.Id, context.Message.Reason);
+    }
+}

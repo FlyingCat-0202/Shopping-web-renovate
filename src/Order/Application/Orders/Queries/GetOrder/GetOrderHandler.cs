@@ -63,7 +63,6 @@ public class GetOrderHandler(
                                             o.Status,
                                             o.OrderDetails
                                             .Select(od => new ProductInOrderDTO(
-                                                od.Id,
                                                 od.ProductId,
                                                 od.ProductName,
                                                 od.UnitPrice,

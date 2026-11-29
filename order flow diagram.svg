@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 778.0926666666667 1217.3" width="778.0926666666667" height="1217.3" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="_start" data-to="Pending" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Customer places order" points="442.30580000000003,68 442.30580000000003,184.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Pending" data-to="Fork" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Order Confirmed" points="427.16313333333335,221.2 427.16313333333335,257.2 363.7393,257.2 363.73929999999996,337.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Fork" data-to="Paid" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="[Online Pay] Card charged immediately" points="351.8076333333333,374.4 351.8076333333333,410.40000000000003 252.826,410.40000000000003 252.82600000000002,490.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Paid" data-to="Processing" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Warehouse packs order" points="273.41380000000004,527.6 273.41380000000004,539.6000000000001 457.13599999999997,539.6000000000001 457.13599999999997,607.9000000000001 474.7753333333333,607.9000000000001 474.7753333333333,619.9000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Fork" data-to="Processing" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="[COD] Skip payment, start packing directly" points="375.67096666666663,374.4 375.67096666666663,495.30000000000007 529.616,495.30000000000007 529.616,607.9000000000001 511.9766666666667,607.9000000000001 511.9766666666667,619.9000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Processing" data-to="Shipped" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Handed to Courier" points="493.37600000000003,656.8000000000001 493.3759999999999,761.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Shipped" data-to="OnDelivery" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Out for delivery today" points="493.3759999999999,798 493.376,914.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="OnDelivery" data-to="DeliveryChoice" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="493.376,951.1999999999999 493.376,975.1999999999999 345.56333333333333,975.1999999999999 345.56333333333333,987.1999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DeliveryChoice" data-to="Paid" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="[COD] Customer pays cash to driver ✅" points="300.95199999999994,987.1999999999999 300.95199999999994,975.1999999999999 135.5,975.1999999999999 135.5,656.8000000000001 232.2382,656.8000000000001 232.2382,527.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DeliveryChoice" data-to="_end" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="[Online Pay] Customer receives package ✅" points="300.95199999999994,1024.1 300.95199999999994,1060.1 207.96766666666664,1060.1 207.96766666666664,1140.3999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Paid" data-to="_end2" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Order Completed" points="245.9634,527.6 245.9634,668.8000000000001 191,668.8000000000001 191,866.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DeliveryChoice" data-to="Cancelled" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="[COD] Customer refuses delivery / No cash ❌" points="345.56333333333333,1024.1 345.56333333333333,1060.1 438.54766666666666,1060.1 438.54766666666666,1128.3999999999999 503.577,1128.3999999999999 503.577,1140.3999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Pending" data-to="Cancelled" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="User cancels early / Out of stock" points="457.4484666666667,221.2 457.4484666666667,483.30000000000007 658.1606666666667,483.30000000000007 658.1606666666667,1128.3999999999999 537.3203333333333,1128.3999999999999 537.3203333333333,1140.3999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Paid" data-to="RefundRequest" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Customer returns item later" points="259.6886,527.6 259.6886,668.8000000000001 314.652,668.8000000000001 314.652,761.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="RefundRequest" data-to="Refunded" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Money returned to customer" points="314.652,798 314.652,914.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="_start" data-to="Pending" data-label="Customer places order">
+  <rect x="379.30580000000003" y="111" width="125.75800000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="442.18480000000005" y="126.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Customer places order</text>
+</g>
+<g class="edge-label" data-from="Pending" data-to="Fork" data-label="Order Confirmed">
+  <rect x="315.7393" y="264.2" width="95.46400000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="363.47130000000004" y="279.34999999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Order Confirmed</text>
+</g>
+<g class="edge-label" data-from="Fork" data-to="Paid" data-label="[Online Pay] Card charged immediately">
+  <rect x="153.82599999999996" y="417.40000000000003" width="197.03799999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="252.34499999999997" y="432.55" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">[Online Pay] Card charged immediately</text>
+</g>
+<g class="edge-label" data-from="Paid" data-to="Processing" data-label="Warehouse packs order">
+  <rect x="390.13599999999997" y="546.6000000000001" width="133.48000000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="456.876" y="561.7500000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Warehouse packs order</text>
+</g>
+<g class="edge-label" data-from="Fork" data-to="Processing" data-label="[COD] Skip payment, start packing directly">
+  <rect x="423.616" y="502.30000000000007" width="211.88799999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="529.56" y="517.45" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">[COD] Skip payment, start packing directly</text>
+</g>
+<g class="edge-label" data-from="Processing" data-to="Shipped" data-label="Handed to Courier">
+  <rect x="441.3759999999999" y="699.8000000000001" width="103.18600000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="492.96899999999994" y="714.95" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Handed to Courier</text>
+</g>
+<g class="edge-label" data-from="Shipped" data-to="OnDelivery" data-label="Out for delivery today">
+  <rect x="434.8759999999999" y="853" width="116.84800000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="493.29999999999995" y="868.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Out for delivery today</text>
+</g>
+<g class="edge-label" data-from="DeliveryChoice" data-to="Paid" data-label="[COD] Customer pays cash to driver ✅">
+  <rect x="35.999999999999986" y="937.9" width="198.22600000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="135.113" y="953.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">[COD] Customer pays cash to driver ✅</text>
+</g>
+<g class="edge-label" data-from="DeliveryChoice" data-to="_end" data-label="[Online Pay] Customer receives package ✅">
+  <rect x="96.46766666666663" y="1067.1" width="222.58" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="207.75766666666664" y="1082.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">[Online Pay] Customer receives package ✅</text>
+</g>
+<g class="edge-label" data-from="Paid" data-to="_end2" data-label="Order Completed">
+  <rect x="142.5" y="793.6" width="96.65200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="190.82600000000002" y="808.75" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Order Completed</text>
+</g>
+<g class="edge-label" data-from="DeliveryChoice" data-to="Cancelled" data-label="[COD] Customer refuses delivery / No cash ❌">
+  <rect x="323.04766666666666" y="1067.1" width="230.302" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="438.19866666666667" y="1082.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">[COD] Customer refuses delivery / No cash ❌</text>
+</g>
+<g class="edge-label" data-from="Pending" data-to="Cancelled" data-label="User cancels early / Out of stock">
+  <rect x="574.1606666666667" y="1067.1" width="167.93200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="658.1266666666667" y="1082.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">User cancels early / Out of stock</text>
+</g>
+<g class="edge-label" data-from="Paid" data-to="RefundRequest" data-label="Customer returns item later">
+  <rect x="243.15200000000002" y="675.8000000000001" width="142.98399999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="314.644" y="690.95" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Customer returns item later</text>
+</g>
+<g class="edge-label" data-from="RefundRequest" data-to="Refunded" data-label="Money returned to customer">
+  <rect x="239.652" y="829" width="149.51800000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="314.411" y="844.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Money returned to customer</text>
+</g>
+<g class="node" data-id="_start" data-label="" data-shape="state-start">
+  <circle cx="442.30580000000003" cy="54" r="12" fill="var(--_text)" stroke="none" />
+</g>
+<g class="node" data-id="Pending" data-label="Pending" data-shape="rounded">
+  <rect x="396.87780000000004" y="184.3" width="90.856" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="442.30580000000003" y="202.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Pending</text>
+</g>
+<g class="node" data-id="Fork" data-label="Fork" data-shape="rounded">
+  <rect x="327.94429999999994" y="337.5" width="71.59" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="363.73929999999996" y="355.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Fork</text>
+</g>
+<g class="node" data-id="Paid" data-label="Paid" data-shape="rounded">
+  <rect x="218.513" y="490.70000000000005" width="68.626" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="252.82600000000002" y="509.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Paid</text>
+</g>
+<g class="node" data-id="Processing" data-label="Processing" data-shape="rounded">
+  <rect x="437.574" y="619.9000000000001" width="111.604" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="493.37600000000003" y="638.3500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Processing</text>
+</g>
+<g class="node" data-id="Shipped" data-label="Shipped" data-shape="rounded">
+  <rect x="447.9479999999999" y="761.1" width="90.856" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="493.3759999999999" y="779.5500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Shipped</text>
+</g>
+<g class="node" data-id="OnDelivery" data-label="OnDelivery" data-shape="rounded">
+  <rect x="439.056" y="914.3" width="108.64000000000001" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="493.376" y="932.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">OnDelivery</text>
+</g>
+<g class="node" data-id="DeliveryChoice" data-label="DeliveryChoice" data-shape="rounded">
+  <rect x="256.3406666666666" y="987.1999999999999" width="133.834" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="323.25766666666664" y="1005.65" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DeliveryChoice</text>
+</g>
+<g class="node" data-id="_end" data-label="" data-shape="state-end">
+  <circle cx="207.96766666666664" cy="1154.3999999999999" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
+  <circle cx="207.96766666666664" cy="1154.3999999999999" r="8" fill="var(--_text)" stroke="none" />
+</g>
+<g class="node" data-id="_end2" data-label="" data-shape="state-end">
+  <circle cx="191" cy="880.9" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
+  <circle cx="191" cy="880.9" r="8" fill="var(--_text)" stroke="none" />
+</g>
+<g class="node" data-id="Cancelled" data-label="Cancelled" data-shape="rounded">
+  <rect x="469.83366666666666" y="1140.3999999999999" width="101.22999999999999" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="520.4486666666667" y="1158.85" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Cancelled</text>
+</g>
+<g class="node" data-id="RefundRequest" data-label="RefundRequest" data-shape="rounded">
+  <rect x="248.476" y="761.1" width="132.352" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="314.652" y="779.5500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">RefundRequest</text>
+</g>
+<g class="node" data-id="Refunded" data-label="Refunded" data-shape="rounded">
+  <rect x="265.519" y="914.3" width="98.26599999999999" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="314.652" y="932.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Refunded</text>
+</g>
+</svg>

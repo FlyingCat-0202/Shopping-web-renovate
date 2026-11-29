@@ -65,7 +65,7 @@ public static class OrderEndpoint
         {
             var cmd = command ?? new CreateOrderCommand();
             var result = await sender.Send(cmd);
-            return result
+            return result != null
                 ? Results.Created("/api/order", result)
                 : Results.BadRequest(new { Message = "Failed to create order." });
         })

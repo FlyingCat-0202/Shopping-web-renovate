@@ -18,13 +18,10 @@ public class AddOrderDetailHandler(
         {
             foreach (var product in request.Products)
             {
-                var productId = product.ProductId != Guid.Empty ? product.ProductId : product.Id;
-                var productName = !string.IsNullOrWhiteSpace(product.ProductName) ? product.ProductName : product.Name;
-
                 OrderDetail od = OrderDetail.CreateOrderDetail(
                     request.Id,
-                    productId,
-                    productName,
+                    product.ProductId,
+                    product.ProductName,
                     product.Quantity,
                     product.UnitPrice
                 );
