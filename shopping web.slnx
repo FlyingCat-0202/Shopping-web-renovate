@@ -6,6 +6,9 @@
     <Project Path="D:/Project/Shopping web/src/Cart/Domain/ShoppingWeb.Cart.Domain.csproj" />
     <Project Path="D:/Project/Shopping web/src/Cart/Infrastructure/ShoppingWeb.Cart.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="D:/Project/Shopping web/src/Gateway/ShoppingWeb.Gateway.csproj" />
+  </Folder>
   <Folder Name="/src/Order/">
     <Project Path="D:/Project/Shopping web/src/Order/API/ShoppingWeb.Ordering.API.csproj" />
     <Project Path="D:/Project/Shopping web/src/Order/Application/ShoppingWeb.Ordering.Application.csproj" />

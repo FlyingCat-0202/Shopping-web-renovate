@@ -33,7 +33,6 @@ public class GetOrderByIdHandler(
         catch (Exception e)
         {
             logger.LogWarning(e, "Failed to get order by id cache data, order id: {id}", request.Id);
-            return null;
         }
 
         OrderDTO? order = null;

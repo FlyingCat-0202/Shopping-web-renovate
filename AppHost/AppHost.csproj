@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\Cart\API\ShoppingWeb.Cart.API.csproj" IsAspireProjectResource="true" />
+    <ProjectReference Include="..\src\Gateway\ShoppingWeb.Gateway.csproj" IsAspireProjectResource="true" />
     <ProjectReference Include="..\src\Order\API\ShoppingWeb.Ordering.API.csproj" IsAspireProjectResource="true" />
     <ProjectReference Include="..\src\Product\API\ShoppingWeb.Product.API.csproj" IsAspireProjectResource="true" />
     <ProjectReference Include="..\src\User\API\ShoppingWeb.Users.API.csproj" IsAspireProjectResource="true" />

@@ -21,7 +21,13 @@ public class DeleteOrderDetaiHandler(
         try
         {
             var od = await dbContext.OrderDetails.FirstOrDefaultAsync(od => od.OrderId == request.OrderId && od.ProductId == request.ProductId, cancellationToken);
-            od?.DeleteOrderDetail();
+            if (od is null)
+            {
+                return false;
+            }
+
+            od.DeleteOrderDetail();
+            await dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (Exception e)
         {

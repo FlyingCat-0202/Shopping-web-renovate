@@ -30,4 +30,11 @@ var User = builder.AddProject<Projects.ShoppingWeb_Users_API>("user-api")
                   .WithReference(rabbitmq)
                   .WithReference(redis);
 
+builder.AddProject<Projects.ShoppingWeb_Gateway>("gateway")
+       .WithExternalHttpEndpoints()
+       .WithReference(ProductApi)
+       .WithReference(OrderApi)
+       .WithReference(Cart)
+       .WithReference(User);
+
 builder.Build().Run();
