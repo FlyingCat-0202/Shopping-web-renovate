@@ -2,6 +2,8 @@ using MassTransit;
 using Scalar.AspNetCore;
 using ShoppingWeb.Ordering.API.OrderEndpoint;
 using ShoppingWeb.Ordering.Application;
+using ShoppingWeb.Ordering.Application.Common.Clients;
+using ShoppingWeb.Ordering.Application.Common.Interfaces;
 using ShoppingWeb.Ordering.Application.Orders.Consumers;
 using ShoppingWeb.Ordering.Application.Sagas;
 using ShoppingWeb.Ordering.Domain;
@@ -14,6 +16,16 @@ builder.AddServiceDefaults();
 builder.Services.AddApplicationService();
 
 builder.AddNpgsqlDbContext<OrderDbContext>("postgres");
+
+builder.Services.AddHttpClient<ICartService, CartHttpClient>(client =>
+{
+    client.BaseAddress = new Uri("https+http://cart-api");
+});
+
+builder.Services.AddHttpClient<IProductService, ProductHttpClient>(client =>
+{
+    client.BaseAddress = new Uri("https+http://product-api");
+});
 
 builder.Services.AddOpenApi();
 

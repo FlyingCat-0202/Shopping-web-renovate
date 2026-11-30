@@ -60,17 +60,16 @@ public static class OrderEndpoint
         .WithDescription("Read-only view of all orders belonging to a specific user.")
         .Produces<PageResult<OrderDTO>>(StatusCodes.Status200OK);
 
-        // POST /api/order (Create order)
-        group.MapPost("/", async (CreateOrderCommand? command, ISender sender) =>
+        // POST /api/order (Create order from user's cart)
+        group.MapPost("/", async (CreateOrderCommand command, ISender sender) =>
         {
-            var cmd = command ?? new CreateOrderCommand();
-            var result = await sender.Send(cmd);
+            var result = await sender.Send(command);
             return result != null
-                ? Results.Created("/api/order", result)
+                ? Results.Created($"/api/order/{result}", result)
                 : Results.BadRequest(new { Message = "Failed to create order." });
         })
         .WithName("CreateOrder")
-        .Produces<bool>(StatusCodes.Status201Created)
+        .Produces<Guid?>(StatusCodes.Status201Created)
         .Produces(StatusCodes.Status400BadRequest);
 
         // POST /api/order/{id:guid}/adddetails (Add products to an order)

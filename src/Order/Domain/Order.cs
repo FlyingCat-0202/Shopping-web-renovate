@@ -81,4 +81,10 @@ public class Order
     {
         IsPaid = true;
     }
+
+    public void AddDetail(Guid productId, string productName, int quantity, decimal unitPrice)
+    {
+        var detail = OrderDetail.CreateOrderDetail(Id, productId, productName, quantity, unitPrice);
+        OrderDetails.Add(detail);
+    }
 }
