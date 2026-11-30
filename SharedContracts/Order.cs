@@ -22,7 +22,8 @@ public record OrderCreatedEvent(
 public record OrderCompletedEvent(
     Guid OrderId,
     Guid UserId,
-    bool IsPaid = false
+    bool IsPaid = false,
+    List<Guid>? PurchasedProductIds = null
 );
 
 public record OrderCancelledEvent(

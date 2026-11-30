@@ -36,8 +36,27 @@ public class CreateOrderHandler(
                 return null;
             }
 
+            // Filter to selected items when SelectedProductIds is specified; otherwise checkout entire cart
+            var itemsToCheckout = cart.Items;
+            if (request.SelectedProductIds is not null)
+            {
+                var selectedSet = request.SelectedProductIds.Where(id => id != Guid.Empty).ToHashSet();
+                if (selectedSet.Count == 0)
+                {
+                    logger.LogWarning("Cannot create order: no valid products were selected for user {UserId}.", request.UserId);
+                    return null;
+                }
+
+                itemsToCheckout = cart.Items.Where(i => selectedSet.Contains(i.ProductId)).ToList();
+                if (itemsToCheckout.Count != selectedSet.Count)
+                {
+                    logger.LogWarning("Some selected products were not found in cart for user {UserId}.", request.UserId);
+                    return null;
+                }
+            }
+
             // 2. Fetch authoritative product details & prices from Product Service
-            var productTasks = cart.Items
+            var productTasks = itemsToCheckout
                 .Select(item => productService.GetProductByIdAsync(item.ProductId, cancellationToken))
                 .ToList();
 
@@ -45,9 +64,9 @@ public class CreateOrderHandler(
 
             var verifiedItems = new List<(Guid ProductId, string ProductName, decimal UnitPrice, int Quantity)>();
 
-            for (int i = 0; i < cart.Items.Count; i++)
+            for (int i = 0; i < itemsToCheckout.Count; i++)
             {
-                var cartItem = cart.Items[i];
+                var cartItem = itemsToCheckout[i];
                 var product = products[i];
 
                 if (product is null || !product.IsActive)

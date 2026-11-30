@@ -12,7 +12,7 @@ builder.AddServiceDefaults();
 
 builder.Services.AddApplicationService();
 
-builder.AddNpgsqlDbContext<CartDbContext>("postgres");
+builder.AddNpgsqlDbContext<CartDbContext>("cartdb");
 builder.AddRedisDistributedCache("redis");
 
 builder.Services.AddOpenApi();

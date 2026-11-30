@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using SharedContracts;
 using ShoppingWeb.Cart.Application.Carts.Commands.ClearCart;
+using ShoppingWeb.Cart.Application.Carts.Commands.RemovePurchasedItems;
 
 namespace ShoppingWeb.Cart.Application.Carts.Consumers;
 
@@ -17,12 +18,21 @@ public class OrderCompletedConsumer(
 
         try
         {
-            await sender.Send(new ClearCartCommand(userId));
-            logger.LogInformation("Successfully cleared cart for user {UserId} after order {OrderId} completed", userId, context.Message.OrderId);
+            if (context.Message.PurchasedProductIds is { Count: > 0 } purchasedIds)
+            {
+                await sender.Send(new RemovePurchasedItemsCommand(userId, purchasedIds), context.CancellationToken);
+                logger.LogInformation("Removed {Count} purchased items from cart for user {UserId} after order {OrderId} completed",
+                    purchasedIds.Count, userId, context.Message.OrderId);
+            }
+            else
+            {
+                await sender.Send(new ClearCartCommand(userId), context.CancellationToken);
+                logger.LogInformation("Cleared cart for user {UserId} after order {OrderId} completed", userId, context.Message.OrderId);
+            }
         }
         catch (Exception e)
         {
-            logger.LogError(e, "Unable to clear cart for user {UserId}", userId);
+            logger.LogError(e, "Unable to update cart for user {UserId}", userId);
             throw;
         }
     }

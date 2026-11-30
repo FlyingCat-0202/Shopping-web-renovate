@@ -15,7 +15,7 @@ builder.AddServiceDefaults();
 
 builder.Services.AddApplicationService();
 
-builder.AddNpgsqlDbContext<OrderDbContext>("postgres");
+builder.AddNpgsqlDbContext<OrderDbContext>("orderdb");
 
 builder.Services.AddHttpClient<ICartService, CartHttpClient>(client =>
 {

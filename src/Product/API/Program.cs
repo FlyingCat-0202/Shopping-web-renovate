@@ -11,7 +11,7 @@ builder.AddServiceDefaults();
 
 builder.Services.AddApplicationServices();
 
-builder.AddNpgsqlDbContext<ProductDbContext>("postgres");
+builder.AddNpgsqlDbContext<ProductDbContext>("productdb");
 builder.AddRedisDistributedCache("redis");
 
 builder.Services.AddOpenApi();

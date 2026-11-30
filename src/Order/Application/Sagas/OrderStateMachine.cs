@@ -65,7 +65,11 @@ public class OrderStateMachine : MassTransitStateMachine<OrderState>
                         .TransitionTo(AwaitingPayment),
 
                     codBranch => codBranch
-                        .Publish(context => new OrderCompletedEvent(context.Saga.CorrelationId, context.Saga.UserId, IsPaid: false))
+                        .Publish(context => new OrderCompletedEvent(
+                            context.Saga.CorrelationId,
+                            context.Saga.UserId,
+                            IsPaid: false,
+                            PurchasedProductIds: context.Saga.Items.Select(i => i.ProductId).ToList()))
                         .TransitionTo(Completed)
                         .Finalize()
                 ),
@@ -87,7 +91,11 @@ public class OrderStateMachine : MassTransitStateMachine<OrderState>
                     context.Saga.Updated = DateTime.UtcNow;
                     context.Saga.Paid = true;
                 })
-                .Publish(context => new OrderCompletedEvent(context.Saga.CorrelationId, context.Saga.UserId, IsPaid: true))
+                .Publish(context => new OrderCompletedEvent(
+                    context.Saga.CorrelationId,
+                    context.Saga.UserId,
+                    IsPaid: true,
+                    PurchasedProductIds: context.Saga.Items.Select(i => i.ProductId).ToList()))
                 .TransitionTo(Completed)
                 .Finalize(),
 

@@ -9,7 +9,7 @@ builder.AddServiceDefaults();
 
 builder.Services.AddApplicationService();
 
-builder.AddNpgsqlDbContext<UserDbContext>("postgres");
+builder.AddNpgsqlDbContext<UserDbContext>("userdb");
 builder.AddRedisDistributedCache("redis");
 
 builder.Services.AddOpenApi();

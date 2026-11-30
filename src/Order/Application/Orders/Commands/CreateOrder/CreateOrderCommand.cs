@@ -5,5 +5,6 @@ namespace ShoppingWeb.Ordering.Application.Orders.Commands.CreateOrder;
 
 public record CreateOrderCommand(
     Guid UserId,
-    PaymentMethod PaymentMethod = PaymentMethod.CreditCard
+    PaymentMethod PaymentMethod = PaymentMethod.CreditCard,
+    List<Guid>? SelectedProductIds = null
 ) : IRequest<Guid?>;
