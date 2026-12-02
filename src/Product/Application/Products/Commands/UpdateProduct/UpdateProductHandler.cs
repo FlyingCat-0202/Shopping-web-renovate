@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Product.Application.Common;
 using ShoppingWeb.Products.Infrastructure;
 
 namespace Application.Products.Commands.UpdateProduct;
@@ -41,8 +42,8 @@ public class UpdateProductHandler(
 
         try
         {
-            await cache.RemoveAsync($"products:{request.Id}", cancellationToken);
-            await cache.RemoveAsync($"products:all", cancellationToken);
+            await cache.RemoveAsync(ProductCacheKeys.ByIdKey(request.Id), cancellationToken);
+            await ProductCacheKeys.InvalidatePagesAsync(cache, cancellationToken);
         }
         catch (Exception e)
         {

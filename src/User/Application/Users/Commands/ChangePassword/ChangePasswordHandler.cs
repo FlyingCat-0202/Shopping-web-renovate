@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using ShoppingWeb.Users.Application.Common.Security;
 using ShoppingWeb.Users.Infrastructure;
@@ -9,6 +10,7 @@ namespace ShoppingWeb.Users.Application.Users.Commands.ChangePassword;
 public class ChangePasswordHandler(
     UserDbContext dbContext,
     IPasswordHasher passwordHasher,
+    IDistributedCache cache,
     ILogger<ChangePasswordHandler> logger
 ) : IRequestHandler<ChangePasswordCommand, bool>
 {
@@ -41,6 +43,15 @@ public class ChangePasswordHandler(
             }
 
             await dbContext.SaveChangesAsync(cancellationToken);
+
+            try
+            {
+                await cache.RemoveAsync($"users:{request.Id}", cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to invalidate cache after password change for user {Id}", request.Id);
+            }
 
             return true;
         }

@@ -26,7 +26,7 @@ builder.Services.AddMassTransit(x =>
         var connectionString = builder.Configuration.GetConnectionString("rabbitmq");
 
         cfg.Host(connectionString);
-
+        cfg.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
         cfg.ConfigureEndpoints(context);
     });
 });

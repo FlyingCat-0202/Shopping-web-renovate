@@ -30,7 +30,6 @@ public class UpdateUserHandler(
             try
             {
                 await cache.RemoveAsync($"users:{request.Id}", cancellationToken);
-                await cache.RemoveAsync("users:all", cancellationToken);
             }
             catch (Exception ex)
             {

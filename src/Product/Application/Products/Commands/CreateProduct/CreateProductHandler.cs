@@ -3,6 +3,7 @@ namespace Application.Products.Commands.CreateProduct;
 using MediatR;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Product.Application.Common;
 using ShoppingWeb.Products.Domain;
 using ShoppingWeb.Products.Infrastructure;
 
@@ -37,11 +38,11 @@ public class CreateProductHandler(
 
         try
         {
-            await cache.RemoveAsync("products:all", cancellationToken);
+            await ProductCacheKeys.InvalidatePagesAsync(cache, cancellationToken);
         }
         catch (Exception e)
         {
-            logger.LogWarning(e, "Failed to clear Redis cache for products:all");
+            logger.LogWarning(e, "Failed to invalidate Redis product page cache");
         }
 
         return true;

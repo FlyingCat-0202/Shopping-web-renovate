@@ -8,8 +8,7 @@ namespace ShoppingWeb.Product.Application.Products.Consumers;
 
 public class OrderCreatedConsumer(
     ILogger<OrderCreatedConsumer> logger,
-    ISender sender,
-    IPublishEndpoint publishEndpoint
+    ISender sender
 ) : IConsumer<OrderCreatedEvent>
 {
     public async Task Consume(ConsumeContext<OrderCreatedEvent> context)
@@ -22,11 +21,11 @@ public class OrderCreatedConsumer(
 
             if (result)
             {
-                await publishEndpoint.Publish(new StockReservationSuccessful(context.Message.OrderId), context.CancellationToken);
+                await context.Publish(new StockReservationSuccessful(context.Message.OrderId), context.CancellationToken);
             }
             else
             {
-                await publishEndpoint.Publish(new StockReservationFailed(context.Message.OrderId), context.CancellationToken);
+                await context.Publish(new StockReservationFailed(context.Message.OrderId), context.CancellationToken);
             }
         }
         catch (Exception e)
