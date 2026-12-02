@@ -1,6 +1,5 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using ShoppingWeb.Users.Application.Common.DTOs;
 using ShoppingWeb.Users.Application.Common.Security;
@@ -12,7 +11,6 @@ namespace ShoppingWeb.Users.Application.Users.Commands.CreateUser;
 public class CreateUserHandler(
     UserDbContext dbContext,
     IPasswordHasher passwordHasher,
-    IDistributedCache cache,
     ILogger<CreateUserHandler> logger
 ) : IRequestHandler<CreateUserCommand, UserDto?>
 {
@@ -46,15 +44,6 @@ public class CreateUserHandler(
 
             dbContext.Users.Add(user);
             await dbContext.SaveChangesAsync(cancellationToken);
-
-            try
-            {
-                await cache.RemoveAsync("users:all", cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Failed to invalidate user cache after creating user.");
-            }
 
             return new UserDto(
                 user.Id,

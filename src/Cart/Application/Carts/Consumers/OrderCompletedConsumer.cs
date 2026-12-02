@@ -20,13 +20,21 @@ public class OrderCompletedConsumer(
         {
             if (context.Message.PurchasedProductIds is { Count: > 0 } purchasedIds)
             {
-                await sender.Send(new RemovePurchasedItemsCommand(userId, purchasedIds), context.CancellationToken);
+                var removed = await sender.Send(new RemovePurchasedItemsCommand(userId, purchasedIds), context.CancellationToken);
+                if (!removed)
+                {
+                    throw new InvalidOperationException($"Failed to remove purchased items from cart for user {userId} on order {context.Message.OrderId}.");
+                }
                 logger.LogInformation("Removed {Count} purchased items from cart for user {UserId} after order {OrderId} completed",
                     purchasedIds.Count, userId, context.Message.OrderId);
             }
             else
             {
-                await sender.Send(new ClearCartCommand(userId), context.CancellationToken);
+                var cleared = await sender.Send(new ClearCartCommand(userId), context.CancellationToken);
+                if (!cleared)
+                {
+                    throw new InvalidOperationException($"Failed to clear cart for user {userId} on order {context.Message.OrderId}.");
+                }
                 logger.LogInformation("Cleared cart for user {UserId} after order {OrderId} completed", userId, context.Message.OrderId);
             }
         }

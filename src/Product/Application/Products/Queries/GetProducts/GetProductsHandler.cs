@@ -7,6 +7,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Product.Application.Common;
 using ShoppingWeb.Products.Infrastructure;
 
 public class GetProductsHandler(
@@ -19,25 +20,40 @@ public class GetProductsHandler(
     {
         // 1. Sanitize pagination inputs
         var pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
-        var pageSize = request.PageSize;
-        var cacheKey = $"products:page:{pageNumber}:size:{pageSize}";
+        var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
+        string? cacheKey = null;
 
-        // 2. Try fetching from Redis page cache
+        // 2. Try fetching from Redis versioned page cache
         try
         {
-            byte[]? cachedData = await cache.GetAsync(cacheKey, cancellationToken);
-            if (cachedData is not null && cachedData.Length > 0)
+            var version = await cache.GetStringAsync(ProductCacheKeys.VersionKey, cancellationToken);
+            if (string.IsNullOrEmpty(version))
             {
-                var cachedResult = JsonSerializer.Deserialize<PagedResult<ProductDto>>(cachedData);
-                if (cachedResult is not null)
+                version = Guid.NewGuid().ToString("N");
+                await cache.SetStringAsync(
+                    ProductCacheKeys.VersionKey,
+                    version,
+                    ProductCacheKeys.VersionCacheOptions,
+                    cancellationToken);
+                cacheKey = ProductCacheKeys.PageKey(version, pageNumber, pageSize);
+            }
+            else
+            {
+                cacheKey = ProductCacheKeys.PageKey(version, pageNumber, pageSize);
+                byte[]? cachedData = await cache.GetAsync(cacheKey, cancellationToken);
+                if (cachedData is not null && cachedData.Length > 0)
                 {
-                    return cachedResult;
+                    var cachedResult = JsonSerializer.Deserialize<PagedResult<ProductDto>>(cachedData);
+                    if (cachedResult is not null)
+                    {
+                        return cachedResult;
+                    }
                 }
             }
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Redis cache lookup failed for key {CacheKey}. Falling back to PostgreSQL.", cacheKey);
+            logger.LogWarning(ex, "Redis cache lookup failed for products page {PageNumber} (size {PageSize}). Falling back to PostgreSQL.", pageNumber, pageSize);
         }
 
         // 3. Query PostgreSQL with AsNoTracking
@@ -82,23 +98,26 @@ public class GetProductsHandler(
         var pagedResult = new PagedResult<ProductDto>(items, pageNumber, pageSize, totalCount, totalPages);
 
         // 4. Save Page to Redis with 5-minute TTL
-        try
+        if (cacheKey is not null)
         {
-            var cacheOptions = new DistributedCacheEntryOptions
+            try
             {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
-            };
+                var cacheOptions = new DistributedCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
+                };
 
-            await cache.SetStringAsync(
-                cacheKey,
-                JsonSerializer.Serialize(pagedResult),
-                cacheOptions,
-                cancellationToken
-            );
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to save page result to Redis cache for key {CacheKey}.", cacheKey);
+                await cache.SetStringAsync(
+                    cacheKey,
+                    JsonSerializer.Serialize(pagedResult),
+                    cacheOptions,
+                    cancellationToken
+                );
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to save page result to Redis cache for key {CacheKey}.", cacheKey);
+            }
         }
 
         return pagedResult;

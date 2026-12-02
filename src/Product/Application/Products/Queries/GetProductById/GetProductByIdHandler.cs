@@ -6,6 +6,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Product.Application.Common;
 using ShoppingWeb.Products.Infrastructure;
 
 public class GetProductByIdHandler(
@@ -16,7 +17,7 @@ public class GetProductByIdHandler(
 {
     public async Task<ProductDto?> Handle(GetProductByIdQuery request, CancellationToken cancellationToken)
     {
-        var cacheKey = $"products:{request.Id}";
+        var cacheKey = ProductCacheKeys.ByIdKey(request.Id);
 
         // 1. Try fetching single item from Redis cache
         try
