@@ -35,7 +35,8 @@ public class GetUsersHandler(
                     u.AvatarUrl,
                     u.CreatedAt,
                     u.UpdatedAt,
-                    u.Addresses
+                    u.Addresses,
+                    u.Role
                 ))
                 .ToListAsync(cancellationToken);
 

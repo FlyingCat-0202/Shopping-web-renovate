@@ -19,6 +19,11 @@ public static class Extensions
         builder.ConfigureOpenTelemetry();
         builder.AddDefaultHealthCheck();
         builder.Services.AddServiceDiscovery();
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddTransient<BearerTokenForwardingHandler>();
+        builder.Services.AddProblemDetails();
+        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+        builder.AddDefaultJwtAuthentication();
 
         builder.Services.ConfigureHttpClientDefaults(http =>
         {
@@ -39,7 +44,8 @@ public static class Extensions
             {
                 policy.WithOrigins("https://localhost:3000")
                       .AllowAnyMethod()
-                      .AllowAnyHeader();
+                      .AllowAnyHeader()
+                      .AllowCredentials();
             });
         });
 
@@ -103,11 +109,6 @@ public static class Extensions
         var jwt = builder.Configuration.GetSection("Jwt");
         var key = jwt["Key"];
 
-        if (string.IsNullOrEmpty(key))
-        {
-            return builder;
-        }
-
         builder.Services.AddAuthentication(options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -123,10 +124,14 @@ public static class Extensions
                 ValidateIssuerSigningKey = true,
                 ValidIssuer = jwt["Issuer"],
                 ValidAudience = jwt["Audience"],
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+                IssuerSigningKey = !string.IsNullOrEmpty(key)
+                    ? new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
+                    : null,
                 ClockSkew = TimeSpan.Zero
             };
         });
+
+        builder.Services.AddAuthorization();
 
         return builder;
     }

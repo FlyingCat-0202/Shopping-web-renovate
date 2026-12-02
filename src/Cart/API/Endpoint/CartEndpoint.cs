@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using MediatR;
 using ShoppingWeb.Cart.Application.Carts.Commands.AddItemToCart;
 using ShoppingWeb.Cart.Application.Carts.Commands.ClearCart;
@@ -24,22 +25,29 @@ public static class CartEndpoint
     public static void MapCartEndpoint(this IEndpointRouteBuilder endpoint)
     {
         var group = endpoint.MapGroup("/api/cart")
-                            .WithTags("Cart");
+                            .WithTags("Cart")
+                            .RequireAuthorization();
 
-        // GET /api/cart/{userId} - View user's cart
-        group.MapGet("/{userId:guid}", async (Guid userId, ISender sender) =>
+        // GET /api/cart - View current user's cart
+        group.MapGet("/", async (ClaimsPrincipal user, ISender sender) =>
         {
-            var query = new GetCartByUserIdQuery(userId);
-            var result = await sender.Send(query);
+            if (!user.TryGetUserId(out var userId))
+                return Results.Unauthorized();
+
+            var result = await sender.Send(new GetCartByUserIdQuery(userId));
             return Results.Ok(result);
         })
-        .WithName("GetCartByUserId")
-        .WithDescription("Retrieve the shopping cart for a specific user. Each user has exactly 1 cart.")
-        .Produces<CartDto>(StatusCodes.Status200OK);
+        .WithName("GetMyCart")
+        .WithDescription("Retrieve the shopping cart for the authenticated user.")
+        .Produces<CartDto>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized);
 
-        // POST /api/cart/{userId}/items - Add product to cart
-        group.MapPost("/{userId:guid}/items", async (Guid userId, AddCartItemRequest request, ISender sender) =>
+        // POST /api/cart/items - Add product to current user's cart
+        group.MapPost("/items", async (AddCartItemRequest request, ClaimsPrincipal user, ISender sender) =>
         {
+            if (!user.TryGetUserId(out var userId))
+                return Results.Unauthorized();
+
             var command = new AddItemToCartCommand(
                 userId,
                 request.ProductId,
@@ -54,13 +62,17 @@ public static class CartEndpoint
                 : Results.BadRequest(new { Message = "Failed to add product to cart." });
         })
         .WithName("AddItemToCart")
-        .WithDescription("Add a product to the user's cart. If the product already exists in the cart, its quantity is increased.")
+        .WithDescription("Add a product to the authenticated user's cart.")
         .Produces<CartDto>(StatusCodes.Status200OK)
-        .Produces(StatusCodes.Status400BadRequest);
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized);
 
-        // PUT /api/cart/{userId}/items/{productId} - Update product quantity in cart
-        group.MapPut("/{userId:guid}/items/{productId:guid}", async (Guid userId, Guid productId, UpdateCartItemRequest request, ISender sender) =>
+        // PUT /api/cart/items/{productId} - Update product quantity in current user's cart
+        group.MapPut("/items/{productId:guid}", async (Guid productId, UpdateCartItemRequest request, ClaimsPrincipal user, ISender sender) =>
         {
+            if (!user.TryGetUserId(out var userId))
+                return Results.Unauthorized();
+
             var command = new UpdateCartItemCommand(userId, productId, request.Quantity);
             var result = await sender.Send(command);
 
@@ -69,13 +81,17 @@ public static class CartEndpoint
                 : Results.NotFound(new { Message = $"Cart or product with ID {productId} was not found." });
         })
         .WithName("UpdateCartItemQuantity")
-        .WithDescription("Update product quantity in the user's cart. Setting quantity to 0 removes the product.")
+        .WithDescription("Update product quantity in the authenticated user's cart. Setting quantity to 0 removes the product.")
         .Produces<CartDto>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
         .Produces(StatusCodes.Status404NotFound);
 
-        // DELETE /api/cart/{userId}/items/{productId} - Delete product from cart
-        group.MapDelete("/{userId:guid}/items/{productId:guid}", async (Guid userId, Guid productId, ISender sender) =>
+        // DELETE /api/cart/items/{productId} - Delete product from current user's cart
+        group.MapDelete("/items/{productId:guid}", async (Guid productId, ClaimsPrincipal user, ISender sender) =>
         {
+            if (!user.TryGetUserId(out var userId))
+                return Results.Unauthorized();
+
             var command = new RemoveItemFromCartCommand(userId, productId);
             var result = await sender.Send(command);
 
@@ -84,23 +100,27 @@ public static class CartEndpoint
                 : Results.NotFound(new { Message = $"Cart or product with ID {productId} was not found." });
         })
         .WithName("RemoveItemFromCart")
-        .WithDescription("Remove a specific product from the user's cart.")
+        .WithDescription("Remove a specific product from the authenticated user's cart.")
         .Produces<CartDto>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
         .Produces(StatusCodes.Status404NotFound);
 
-        // DELETE /api/cart/{userId} - Clear entire cart
-        group.MapDelete("/{userId:guid}", async (Guid userId, ISender sender) =>
+        // DELETE /api/cart - Clear current user's entire cart
+        group.MapDelete("/", async (ClaimsPrincipal user, ISender sender) =>
         {
-            var command = new ClearCartCommand(userId);
-            var result = await sender.Send(command);
+            if (!user.TryGetUserId(out var userId))
+                return Results.Unauthorized();
+
+            var result = await sender.Send(new ClearCartCommand(userId));
 
             return result
                 ? Results.NoContent()
                 : Results.BadRequest(new { Message = "Failed to clear cart." });
         })
         .WithName("ClearCart")
-        .WithDescription("Remove all items from the user's cart.")
+        .WithDescription("Remove all items from the authenticated user's cart.")
         .Produces(StatusCodes.Status204NoContent)
-        .Produces(StatusCodes.Status400BadRequest);
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status401Unauthorized);
     }
 }

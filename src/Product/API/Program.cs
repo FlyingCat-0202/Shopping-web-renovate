@@ -1,5 +1,6 @@
 using API.Endpoint;
 using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using ShoppingWeb.Product.Application.Products.Consumers;
 using ShoppingWeb.Products.Application;
@@ -43,15 +44,21 @@ builder.Services.AddMassTransit(x =>
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 app.UseDefaultCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapProductEndpoint();
 app.MapDefaultHealthCheckEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ProductDbContext>();
+    await db.Database.MigrateAsync();
     app.MapOpenApi();
-    app.MapScalarApiReference(); // Interactive API Docs at /scalar/v1
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();

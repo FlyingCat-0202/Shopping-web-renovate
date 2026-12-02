@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using MediatR;
+using SharedContracts;
 using ShoppingWeb.Ordering.Application.Common.DTOs;
 using ShoppingWeb.Ordering.Application.Common.Models;
 using ShoppingWeb.Ordering.Application.Orders.Commands.AddOrderDetail;
@@ -11,6 +13,11 @@ using ShoppingWeb.Ordering.Application.Orders.Queries.GetOrderById;
 using ShoppingWeb.Ordering.Application.Orders.Queries.GetOrdersByUserId;
 
 namespace ShoppingWeb.Ordering.API.OrderEndpoint;
+
+public record CreateOrderRequest(
+    PaymentMethod PaymentMethod = PaymentMethod.CreditCard,
+    List<Guid>? SelectedProductIds = null
+);
 
 public static class OrderEndpoint
 {
@@ -30,24 +37,16 @@ public static class OrderEndpoint
             ));
             return Results.Ok(result);
         })
+        .RequireAuthorization(p => p.RequireRole("Admin"))
         .WithName("GetOrders")
         .Produces<PageResult<OrderDTO>>(StatusCodes.Status200OK);
 
-        // GET /api/order/{id:guid} (Get single order by ID)
-        group.MapGet("/{id:guid}", async (Guid id, ISender sender) =>
+        // GET /api/order/my-orders (Authenticated user's own orders)
+        group.MapGet("/my-orders", async (int? pageNumber, int? pageSize, ClaimsPrincipal user, ISender sender) =>
         {
-            var result = await sender.Send(new GetOrderByIdQuery(id));
-            return result is not null
-                ? Results.Ok(result)
-                : Results.NotFound(new { Message = $"Order with ID {id} was not found." });
-        })
-        .WithName("GetOrderById")
-        .Produces<OrderDTO>(StatusCodes.Status200OK)
-        .Produces(StatusCodes.Status404NotFound);
+            if (!user.TryGetUserId(out var userId))
+                return Results.Unauthorized();
 
-        // GET /api/order/user/{userId:guid} (User: read-only orders list)
-        group.MapGet("/user/{userId:guid}", async (Guid userId, int? pageNumber, int? pageSize, ISender sender) =>
-        {
             var query = new GetOrdersByUserIdQuery(
                 UserId: userId,
                 PageNumber: pageNumber ?? 1,
@@ -56,23 +55,55 @@ public static class OrderEndpoint
             var result = await sender.Send(query);
             return Results.Ok(result);
         })
-        .WithName("GetOrdersByUser")
-        .WithDescription("Read-only view of all orders belonging to a specific user.")
-        .Produces<PageResult<OrderDTO>>(StatusCodes.Status200OK);
+        .RequireAuthorization()
+        .WithName("GetMyOrders")
+        .WithDescription("Read-only view of all orders belonging to the authenticated user.")
+        .Produces<PageResult<OrderDTO>>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized);
 
-        // POST /api/order (Create order from user's cart)
-        group.MapPost("/", async (CreateOrderCommand command, ISender sender) =>
+        // GET /api/order/{id:guid} (Owner or Admin)
+        group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, ISender sender) =>
         {
-            var result = await sender.Send(command);
-            return result != null
-                ? Results.Created($"/api/order/{result}", result)
-                : Results.BadRequest(new { Message = "Failed to create order." });
-        })
-        .WithName("CreateOrder")
-        .Produces<Guid?>(StatusCodes.Status201Created)
-        .Produces(StatusCodes.Status400BadRequest);
+            if (!user.TryGetUserId(out var userId))
+                return Results.Unauthorized();
 
-        // POST /api/order/{id:guid}/adddetails (Add products to an order)
+            var result = await sender.Send(new GetOrderByIdQuery(id));
+            if (result is null)
+                return Results.NotFound(new { Message = $"Order with ID {id} was not found." });
+
+            if (result.UserId != userId && !user.IsAdmin())
+                return Results.Forbid();
+
+            return Results.Ok(result);
+        })
+        .RequireAuthorization()
+        .WithName("GetOrderById")
+        .Produces<OrderDTO>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .Produces(StatusCodes.Status403Forbidden)
+        .Produces(StatusCodes.Status404NotFound);
+
+        // POST /api/order (Create order from authenticated user's cart)
+        group.MapPost("/", async (CreateOrderRequest request, ClaimsPrincipal user, ISender sender) =>
+        {
+            if (!user.TryGetUserId(out var userId))
+                return Results.Unauthorized();
+
+            var command = new CreateOrderCommand(userId, request.PaymentMethod, request.SelectedProductIds);
+            var result = await sender.Send(command);
+
+            return result.IsSuccess
+                ? Results.Created($"/api/order/{result.Value}", new { Id = result.Value })
+                : result.ToProblemResult();
+        })
+        .RequireAuthorization()
+        .WithName("CreateOrder")
+        .Produces(StatusCodes.Status201Created)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
+        // POST /api/order/{id:guid}/adddetails (Admin)
         group.MapPost("/{id:guid}/adddetails", async (Guid id, List<ProductInOrderDTO> products, ISender sender) =>
         {
             var result = await sender.Send(new AddOrderDetailCommand(id, products));
@@ -80,11 +111,12 @@ public static class OrderEndpoint
                 ? Results.Ok(true)
                 : Results.BadRequest(new { Message = "Failed to add products to order." });
         })
+        .RequireAuthorization(p => p.RequireRole("Admin"))
         .WithName("AddOrderDetail")
         .Produces<bool>(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status400BadRequest);
 
-        // DELETE /api/order/{id:guid}/details/{productId:guid} (Remove item from order)
+        // DELETE /api/order/{id:guid}/details/{productId:guid} (Admin)
         group.MapDelete("/{id:guid}/details/{productId:guid}", async (Guid id, Guid productId, ISender sender) =>
         {
             var result = await sender.Send(new DeleteOrderDetailCommand(id, productId));
@@ -92,6 +124,7 @@ public static class OrderEndpoint
                 ? Results.NoContent()
                 : Results.NotFound(new { Message = "Order or product in order not found." });
         })
+        .RequireAuthorization(p => p.RequireRole("Admin"))
         .WithName("DeleteOrderDetail")
         .Produces(StatusCodes.Status204NoContent)
         .Produces(StatusCodes.Status404NotFound);
@@ -109,6 +142,7 @@ public static class OrderEndpoint
                 ? Results.Ok(result)
                 : Results.NotFound(new { Message = $"Order with ID {id} was not found or could not be updated." });
         })
+        .RequireAuthorization(p => p.RequireRole("Admin"))
         .WithName("UpdateOrder")
         .Produces<bool>(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status400BadRequest)
@@ -122,6 +156,7 @@ public static class OrderEndpoint
                 ? Results.NoContent()
                 : Results.NotFound(new { Message = $"Order with ID {id} was not found." });
         })
+        .RequireAuthorization(p => p.RequireRole("Admin"))
         .WithName("DeleteOrder")
         .Produces(StatusCodes.Status204NoContent)
         .Produces(StatusCodes.Status404NotFound);

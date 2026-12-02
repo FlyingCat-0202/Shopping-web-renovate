@@ -11,5 +11,13 @@ public record UserDto(
     string AvatarUrl,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    List<Address>? Addresses = null
+    List<Address>? Addresses = null,
+    string Role = UserRoles.Customer
+);
+
+public record AuthResponseDto(
+    string AccessToken,
+    string RefreshToken,
+    DateTime ExpiresAtUtc,
+    UserDto User
 );

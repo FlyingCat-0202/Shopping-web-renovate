@@ -11,7 +11,7 @@ namespace API.Endpoint;
 
 public static class ProductEndpoint
 {
-    public static void MapProductEndpoint (this IEndpointRouteBuilder endpoint)
+    public static void MapProductEndpoint(this IEndpointRouteBuilder endpoint)
     {
         var group = endpoint.MapGroup("/api/product")
                             .WithTags("Products");
@@ -51,6 +51,7 @@ public static class ProductEndpoint
                    ? Results.Ok(new { Message = "Product was created successfully" })
                    : Results.BadRequest(new { Message = "An error occurred, product was not created successfully" });
         })
+        .RequireAuthorization(p => p.RequireRole("Admin"))
         .WithName("CreateProduct")
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status400BadRequest);
@@ -68,6 +69,7 @@ public static class ProductEndpoint
                    ? Results.Ok(new { Message = "Product was updated successfully" })
                    : Results.BadRequest(new { Message = "An error occurred, product was not updated successfully" });
         })
+        .RequireAuthorization(p => p.RequireRole("Admin"))
         .WithName("UpdateProduct")
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status400BadRequest);
@@ -81,6 +83,7 @@ public static class ProductEndpoint
                    ? Results.Ok(new { Message = "Product was deleted successfully" })
                    : Results.BadRequest(new { Message = "An error occurred, product was not deleted successfully" });
         })
+        .RequireAuthorization(p => p.RequireRole("Admin"))
         .WithName("DeleteProduct")
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status400BadRequest);

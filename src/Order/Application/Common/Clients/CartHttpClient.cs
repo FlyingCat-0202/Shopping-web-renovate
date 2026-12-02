@@ -8,7 +8,7 @@ public class CartHttpClient(HttpClient httpClient) : ICartService
 {
     public async Task<ExternalCartDto?> GetCartByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        var response = await httpClient.GetAsync($"/api/cart/{userId}", cancellationToken);
+        var response = await httpClient.GetAsync("/api/cart", cancellationToken);
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
             return null;

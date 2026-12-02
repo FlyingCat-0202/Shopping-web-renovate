@@ -7,4 +7,4 @@ public record CreateOrderCommand(
     Guid UserId,
     PaymentMethod PaymentMethod = PaymentMethod.CreditCard,
     List<Guid>? SelectedProductIds = null
-) : IRequest<Guid?>;
+) : IRequest<Result<Guid>>;

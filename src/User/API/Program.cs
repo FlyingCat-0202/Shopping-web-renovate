@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using ShoppingWeb.Users.API.Endpoint;
 using ShoppingWeb.Users.Application;
@@ -16,13 +17,19 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 app.UseDefaultCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapUserEndpoint();
 app.MapDefaultHealthCheckEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<UserDbContext>();
+    await db.Database.MigrateAsync();
     app.MapOpenApi();
     app.MapScalarApiReference();
 }

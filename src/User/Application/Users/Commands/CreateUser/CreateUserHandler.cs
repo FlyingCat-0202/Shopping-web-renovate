@@ -65,7 +65,8 @@ public class CreateUserHandler(
                 user.AvatarUrl,
                 user.CreatedAt,
                 user.UpdatedAt,
-                user.Addresses
+                user.Addresses,
+                user.Role
             );
         }
         catch (Exception ex)

@@ -31,6 +31,15 @@ public class ChangePasswordHandler(
 
             var newHash = passwordHasher.HashPassword(request.NewPassword);
             user.ChangePassword(newHash);
+
+            var activeTokens = await dbContext.RefreshTokens
+                .Where(rt => rt.UserId == user.Id && !rt.IsRevoked)
+                .ToListAsync(cancellationToken);
+            foreach (var token in activeTokens)
+            {
+                token.Revoke();
+            }
+
             await dbContext.SaveChangesAsync(cancellationToken);
 
             return true;

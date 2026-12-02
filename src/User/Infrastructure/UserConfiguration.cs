@@ -30,6 +30,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
                .IsRequired()
                .HasMaxLength(256);
 
+        builder.Property(u => u.Role)
+               .IsRequired()
+               .HasMaxLength(20)
+               .HasDefaultValue(UserRoles.Customer);
+
         builder.Property(u => u.Nickname)
                .HasMaxLength(100);
 

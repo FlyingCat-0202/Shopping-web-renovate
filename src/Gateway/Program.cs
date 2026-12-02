@@ -8,10 +8,12 @@ builder.AddServiceDefaults();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddFixedWindowLimiter("fixed", limiter =>
+    options.AddTokenBucketLimiter("token-bucket", limiter =>
     {
-        limiter.PermitLimit = 100;
-        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.TokenLimit = 100;
+        limiter.TokensPerPeriod = 5;
+        limiter.ReplenishmentPeriod = TimeSpan.FromSeconds(3);
+        limiter.AutoReplenishment = true;
         limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
         limiter.QueueLimit = 10;
     });
@@ -23,10 +25,13 @@ builder.Services.AddReverseProxy()
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 app.UseDefaultCors();
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapDefaultHealthCheckEndpoints();
-app.MapReverseProxy().RequireRateLimiting("fixed");
+app.MapReverseProxy().RequireRateLimiting("token-bucket");
 
 app.Run();
