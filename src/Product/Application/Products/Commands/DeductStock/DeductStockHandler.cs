@@ -26,7 +26,6 @@ public class DeductStockHandler(
             .OrderBy(i => i.ProductId)
             .ToList();
 
-        List<Guid> updatedProductIds;
         try
         {
             var valueList = string.Join(", ", groupedItems.Select(i => $"('{i.ProductId}'::uuid, {i.Quantity})"));
@@ -42,22 +41,19 @@ public class DeductStockHandler(
                 WHERE p."InStock" >= oi.qty
                   AND p."IsActive" = true
                 ORDER BY p."Id"
-                FOR UPDATE
+                FOR UPDATE OF p
             )
             UPDATE "Products" p
             SET "InStock" = p."InStock" - e.qty
             FROM eligible e
             WHERE p."Id" = e."Id"
               AND p."InStock" >= e.qty
-              AND (SELECT COUNT(*) FROM eligible) = {groupedItems.Count}
-            RETURNING p."Id";
+              AND (SELECT COUNT(*) FROM eligible) = {groupedItems.Count};
             """;
 
-            updatedProductIds = await dbContext.Database
-                                               .SqlQueryRaw<Guid>(sql)
-                                               .ToListAsync(cancellationToken);
+            var updatedRows = await dbContext.Database.ExecuteSqlRawAsync(sql, cancellationToken);
 
-            if (updatedProductIds.Count != groupedItems.Count)
+            if (updatedRows != groupedItems.Count)
             {
                 return false;
             }
@@ -70,9 +66,9 @@ public class DeductStockHandler(
 
         try
         {
-            foreach (var productId in updatedProductIds)
+            foreach (var item in groupedItems)
             {
-                await cache.RemoveAsync(ProductCacheKeys.ByIdKey(productId), cancellationToken);
+                await cache.RemoveAsync(ProductCacheKeys.ByIdKey(item.ProductId), cancellationToken);
             }
             await ProductCacheKeys.InvalidatePagesAsync(cache, cancellationToken);
         }
