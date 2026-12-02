@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Ordering.Application.Common;
 using ShoppingWeb.Ordering.Application.Common.DTOs;
 using ShoppingWeb.Ordering.Application.Common.Models;
 using ShoppingWeb.Ordering.Infrastructure;
@@ -19,10 +20,11 @@ public class GetOrdersByUserIdHandler(
     {
         var pageNumber = request.PageNumber < 1 ? 1 : request.PageNumber;
         var pageSize = request.PageSize <= 0 ? 10 : request.PageSize;
-        var cacheKey = $"orders:user:{request.UserId}:page:{pageNumber}:size:{pageSize}";
+        string? cacheKey = null;
 
         try
         {
+            cacheKey = await OrderCache.GetUserPageKeyAsync(cache, request.UserId, pageNumber, pageSize, cancellationToken);
             byte[]? cachedData = await cache.GetAsync(cacheKey, cancellationToken);
             if (cachedData is not null && cachedData.Length > 0)
             {
@@ -83,23 +85,26 @@ public class GetOrdersByUserIdHandler(
         var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
         var pageResult = new PageResult<OrderDTO>(items, pageSize, pageNumber, totalCount, totalPages);
 
-        try
+        if (cacheKey is not null)
         {
-            var cacheOptions = new DistributedCacheEntryOptions
+            try
             {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
-            };
+                var cacheOptions = new DistributedCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
+                };
 
-            await cache.SetStringAsync(
-                cacheKey,
-                JsonSerializer.Serialize(pageResult),
-                cacheOptions,
-                cancellationToken
-            );
-        }
-        catch (Exception e)
-        {
-            logger.LogWarning(e, "Failed to cache user {UserId} orders", request.UserId);
+                await cache.SetStringAsync(
+                    cacheKey,
+                    JsonSerializer.Serialize(pageResult),
+                    cacheOptions,
+                    cancellationToken
+                );
+            }
+            catch (Exception e)
+            {
+                logger.LogWarning(e, "Failed to cache user {UserId} orders", request.UserId);
+            }
         }
 
         return pageResult;

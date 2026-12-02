@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using SharedContracts;
+using ShoppingWeb.Ordering.Application.Common;
 using ShoppingWeb.Ordering.Domain;
 using ShoppingWeb.Ordering.Infrastructure;
 
@@ -35,7 +36,7 @@ public class OrderCompletedConsumer(
 
         try
         {
-            await cache.RemoveAsync($"orders:{order.Id}", context.CancellationToken);
+            await OrderCache.InvalidateAsync(cache, order.Id, order.UserId, context.CancellationToken);
         }
         catch (Exception ex)
         {

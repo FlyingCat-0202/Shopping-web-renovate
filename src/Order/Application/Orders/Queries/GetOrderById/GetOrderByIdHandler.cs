@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Ordering.Application.Common;
 using ShoppingWeb.Ordering.Application.Common.DTOs;
 using ShoppingWeb.Ordering.Infrastructure;
 using System.Text.Json;
@@ -16,7 +17,7 @@ public class GetOrderByIdHandler(
 {
     public async Task<OrderDTO?> Handle(GetOrderByIdQuery request, CancellationToken cancellationToken)
     {
-        var cacheKey = $"orders:{request.Id}";
+        var cacheKey = OrderCache.OrderByIdKey(request.Id);
 
         try
         {

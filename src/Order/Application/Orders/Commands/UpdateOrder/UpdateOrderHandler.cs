@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Ordering.Application.Common;
 using ShoppingWeb.Ordering.Infrastructure;
 
 namespace ShoppingWeb.Ordering.Application.Orders.Commands.UpdateOrder;
@@ -14,6 +15,7 @@ public class UpdateOrderHandler(
 {
     public async Task<bool> Handle(UpdateOrderCommand request, CancellationToken cancellationToken)
     {
+        Guid userId;
         try
         {
             var order = await dbContext.Orders.FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
@@ -23,6 +25,7 @@ public class UpdateOrderHandler(
                 return false;
             }
 
+            userId = order.UserId;
             order.Update(request.CreatedAt, request.Total, request.Status);
             if (request.IsPaid)
             {
@@ -39,7 +42,7 @@ public class UpdateOrderHandler(
 
         try
         {
-            await cache.RemoveAsync($"orders:{request.Id}", cancellationToken);
+            await OrderCache.InvalidateAsync(cache, request.Id, userId, cancellationToken);
         }
         catch (Exception e)
         {

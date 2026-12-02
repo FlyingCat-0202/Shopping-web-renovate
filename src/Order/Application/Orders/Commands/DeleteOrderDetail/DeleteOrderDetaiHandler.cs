@@ -2,11 +2,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Ordering.Application.Common;
 using ShoppingWeb.Ordering.Infrastructure;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Text;
 
 namespace ShoppingWeb.Ordering.Application.Orders.Commands.DeleteOrderDetail;
 
@@ -18,14 +15,18 @@ public class DeleteOrderDetaiHandler(
 {
     public async Task<bool> Handle(DeleteOrderDetailCommand request, CancellationToken cancellationToken)
     {
+        Guid userId;
         try
         {
-            var od = await dbContext.OrderDetails.FirstOrDefaultAsync(od => od.OrderId == request.OrderId && od.ProductId == request.ProductId, cancellationToken);
+            var od = await dbContext.OrderDetails
+                .Include(d => d.Order)
+                .FirstOrDefaultAsync(od => od.OrderId == request.OrderId && od.ProductId == request.ProductId, cancellationToken);
             if (od is null)
             {
                 return false;
             }
 
+            userId = od.Order.UserId;
             od.DeleteOrderDetail();
             await dbContext.SaveChangesAsync(cancellationToken);
         }
@@ -37,7 +38,7 @@ public class DeleteOrderDetaiHandler(
 
         try
         {
-            await cache.RemoveAsync($"orders:order:{request.OrderId}", cancellationToken);
+            await OrderCache.InvalidateAsync(cache, request.OrderId, userId, cancellationToken);
         }
         catch (Exception e)
         {

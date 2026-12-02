@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using SharedContracts;
+using ShoppingWeb.Ordering.Application.Common;
 using ShoppingWeb.Ordering.Application.Common.Interfaces;
 using ShoppingWeb.Ordering.Domain;
 using ShoppingWeb.Ordering.Infrastructure;
@@ -123,8 +124,7 @@ public class CreateOrderHandler(
 
         try
         {
-            await cache.RemoveAsync("orders:all", cancellationToken);
-            await cache.RemoveAsync($"orders:user:{request.UserId}", cancellationToken);
+            await OrderCache.InvalidateAsync(cache, orderId: null, request.UserId, cancellationToken);
         }
         catch (Exception e)
         {

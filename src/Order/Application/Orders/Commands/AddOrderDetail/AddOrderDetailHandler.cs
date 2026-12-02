@@ -1,6 +1,8 @@
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using ShoppingWeb.Ordering.Application.Common;
 using ShoppingWeb.Ordering.Domain;
 using ShoppingWeb.Ordering.Infrastructure;
 
@@ -14,8 +16,19 @@ public class AddOrderDetailHandler(
 {
     public async Task<bool> Handle(AddOrderDetailCommand request, CancellationToken cancellationToken)
     {
+        Guid? userId;
         try
         {
+            userId = await dbContext.Orders
+                .Where(o => o.Id == request.Id)
+                .Select(o => (Guid?)o.UserId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (userId is null)
+            {
+                return false;
+            }
+
             foreach (var product in request.Products)
             {
                 OrderDetail od = OrderDetail.CreateOrderDetail(
@@ -39,8 +52,7 @@ public class AddOrderDetailHandler(
 
         try
         {
-            await cache.RemoveAsync($"orders:order:{request.Id}", cancellationToken);
-            await cache.RemoveAsync($"orders:{request.Id}", cancellationToken);
+            await OrderCache.InvalidateAsync(cache, request.Id, userId, cancellationToken);
         }
         catch (Exception e)
         {
