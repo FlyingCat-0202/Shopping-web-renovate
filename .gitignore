@@ -12,6 +12,7 @@
 *.userosscache
 *.sln.docstates
 *.userprefs
+*.md
 
 # Build results
 [Tt]est[Rr]esult*/

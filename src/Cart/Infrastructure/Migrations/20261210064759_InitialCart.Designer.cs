@@ -12,8 +12,8 @@ using ShoppingWeb.Cart.Infrastructure;
 namespace ShoppingWeb.Cart.Infrastructure.Migrations
 {
     [DbContext(typeof(CartDbContext))]
-    [Migration("20261206140116_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261210064759_InitialCart")]
+    partial class InitialCart
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

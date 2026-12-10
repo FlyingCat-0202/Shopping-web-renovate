@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path="AI search references.md" />
+    <File Path="pipeline.md" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/Cart/">
     <Project Path="D:/Project/Shopping web/src/Cart/API/ShoppingWeb.Cart.API.csproj" />
@@ -26,6 +31,9 @@
     <Project Path="D:/Project/Shopping web/src/User/Application/ShoppingWeb.Users.Application.csproj" />
     <Project Path="D:/Project/Shopping web/src/User/Domain/ShoppingWeb.Users.Domain.csproj" />
     <Project Path="D:/Project/Shopping web/src/User/Infrastructure/ShoppingWeb.Users.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="D:/Project/Shopping web/tests/ShoppingWeb.Ordering.UnitTests/ShoppingWeb.Ordering.UnitTests.csproj" />
   </Folder>
   <Project Path="D:/Project/Shopping web/AppHost/AppHost.csproj" />
   <Project Path="D:/Project/Shopping web/ServiceDefaults/ServiceDefaults.csproj" />

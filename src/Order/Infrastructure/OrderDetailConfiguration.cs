@@ -13,6 +13,7 @@ public class OrderDetailConfiguration : IEntityTypeConfiguration<OrderDetail>
         builder.HasKey(od => od.Id);
 
         builder.Property(od => od.Id)
+               .ValueGeneratedNever()
                .IsRequired();
 
         builder.Property(od => od.OrderId)

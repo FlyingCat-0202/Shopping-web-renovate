@@ -30,6 +30,16 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<UserDbContext>();
     await db.Database.MigrateAsync();
+
+    if (!await db.Users.AnyAsync())
+    {
+        var hasher = scope.ServiceProvider.GetRequiredService<ShoppingWeb.Users.Application.Common.Security.IPasswordHasher>();
+        db.Users.AddRange(
+            ShoppingWeb.Users.Domain.User.Create("admin", hasher.HashPassword("Admin123!"), "admin@shop.com", role: ShoppingWeb.Users.Domain.UserRoles.Admin),
+            ShoppingWeb.Users.Domain.User.Create("customer", hasher.HashPassword("Customer123!"), "customer@shop.com", role: ShoppingWeb.Users.Domain.UserRoles.Customer));
+        await db.SaveChangesAsync();
+    }
+
     app.MapOpenApi();
     app.MapScalarApiReference();
 }

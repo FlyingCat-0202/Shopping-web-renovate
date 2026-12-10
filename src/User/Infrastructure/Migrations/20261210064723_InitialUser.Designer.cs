@@ -12,8 +12,8 @@ using ShoppingWeb.Users.Infrastructure;
 namespace ShoppingWeb.Users.Infrastructure.Migrations
 {
     [DbContext(typeof(UserDbContext))]
-    [Migration("20261206140137_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261210064723_InitialUser")]
+    partial class InitialUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

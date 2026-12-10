@@ -57,6 +57,32 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ProductDbContext>();
     await db.Database.MigrateAsync();
+
+    if (!await db.Products.AnyAsync())
+    {
+        var categories = new[] { "Electronics", "Keyboards", "Mice", "Monitors", "Audio" }
+            .Select(ShoppingWeb.Products.Domain.Category.Create)
+            .ToArray();
+        db.Categories.AddRange(categories);
+
+        var products = Enumerable.Range(1, 1000).Select(i =>
+            ShoppingWeb.Products.Domain.Product.CreateProduct(
+                $"Sample Product {i:D4}",
+                $"https://cdn.example.com/p/{i}.webp",
+                $"Benchmark product #{i} in {categories[i % categories.Length].Name}",
+                10m + (i % 50) * 5m,
+                100_000,
+                categories[i % categories.Length].Id));
+        db.Products.AddRange(products);
+        await db.SaveChangesAsync();
+    }
+    else
+    {
+        await db.Products
+            .Where(p => p.Name.StartsWith("Sample Product ") && p.InStock < 100_000)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.InStock, 100_000));
+    }
+
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
